@@ -11,10 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="Rutas">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icon.svg">
 <style>
 :root{--bg:#eef3f9;--card:#ffffff;--fg:#14213d;--mut:#5b6b82;--line:#dbe3ee;--g1:#0b3d91;--g2:#00a6a6;--acc:#0b6fbf;--accfg:#fff;--hot:#ff7a1a;--ok:#12a150;--warn:#e08a00;--bad:#e5383b;--chip:#e7eef8;--sh:0 8px 24px rgba(11,61,145,.10)}
 @media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#121c2e;--fg:#e9f0fa;--mut:#93a3bb;--line:#24324a;--g1:#123a7a;--g2:#008c8c;--acc:#3fa1ff;--accfg:#04101f;--hot:#ff8f3d;--ok:#35c77a;--warn:#f0a63a;--bad:#ff5c5f;--chip:#1a2740;--sh:0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
@@ -75,7 +72,6 @@ h2{font:700 17px Poppins,sans-serif;margin:0}
 <nav><button data-v="reg" class="on">Registrar</button><button data-v="hoy">Registros de hoy</button><button data-v="adm" id="tabAdm" hidden>Administrador</button></nav>
 <main>
 <!-- REGISTRAR -->
-<div id="ios" class="card" hidden style="border:2px dashed var(--acc)"><b>Instale la app en su iPhone</b><span class="hint">1. Toque el botón Compartir <b>⬆︎</b> de Safari. 2. Elija <b>Agregar a inicio</b>. 3. Toque <b>Agregar</b>.</span><button class="btn sec" id="bIosOk">Entendido</button></div>
 <div id="aviso" class="card" hidden style="background:linear-gradient(120deg,var(--hot),#ff4d6d);color:#fff;border:0;font-weight:600"></div>
 <section id="v-reg">
  <form class="card" id="fReg" autocomplete="off">
@@ -192,9 +188,7 @@ function pintarHoy(){const h=R.filter(r=>r.fecha===hoy()&&r.estado!=='Anulado');
 const COLS=[['id','ID'],['fecha','Fecha'],['hora','Hora'],['cedula','Cédula'],['placa','Placa'],['uso','Usó ruta'],['cambio','Cambio'],['obs','Observaciones'],['punto','Punto/Operador'],['estado','Estado'],['editado','Editado']];
 function csv(rows){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;return '﻿'+[COLS.map(c=>q(c[1])).join(';'),...rows.map(r=>COLS.map(c=>q(r[c[0]])).join(';'))].join('\r\n')}
 function nombre(){return `registros_${hoy()}_${fHora(new Date()).replace(/:/g,'')}.csv`}
-const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-function descargar(rows){if(IOS&&navigator.canShare){const f=new File([csv(rows)],nombre(),{type:'text/csv'});if(navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Registros'}).catch(()=>{});return}}
- if(window.Android&&Android.guardarArchivo){const r=Android.guardarArchivo(nombre(),csv(rows));toast(r?'Copia guardada en '+r:'No se pudo guardar la copia');return}
+function descargar(rows){if(window.Android&&Android.guardarArchivo){const r=Android.guardarArchivo(nombre(),csv(rows));toast(r?'Copia guardada en '+r:'No se pudo guardar la copia');return}
  const b=new Blob([csv(rows)],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nombre();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 $('#bCsv').onclick=()=>{const h=R.filter(r=>r.fecha===hoy());h.length?descargar(h):toast('No hay registros hoy')};
 $('#bShare').onclick=async()=>{const h=R.filter(r=>r.fecha===hoy());if(!h.length)return toast('No hay registros hoy');if(window.Android&&Android.compartir){Android.compartir(nombre(),csv(h));return}
@@ -299,8 +293,6 @@ async function subirHoja(){if(!C.url||subiendo||!navigator.onLine)return;const p
  try{const res=await post({accion:'registrar',sinCorreo:true,token:C.token,punto:C.punto,registros:p});
   if(res.ok){p.forEach(r=>r.hoja=true);persist();if(!$('#v-hoy').hidden)pintarHoy();if(admin&&!$('#v-adm').hidden)pintarListaAdm()}
   else{errHoja=res.error||'error';toast('No se pudo guardar en la hoja: '+errHoja,8000)}if(res.ok)errHoja=''}catch(e){errHoja=e.message||'sin conexión con Google'}finally{subiendo=false;if(!$('#v-hoy').hidden)pintarHoy()}}
-try{if(IOS&&!navigator.standalone&&!localStorage.getItem('sr_ios'))$('#ios').hidden=false}catch(e){}
-$('#bIosOk').onclick=()=>{$('#ios').hidden=true;try{localStorage.setItem('sr_ios','1')}catch(e){}};
 pintarPlacas();syncRemoto();subirHoja();setInterval(syncRemoto,10*60000);setInterval(subirHoja,2*60000);
 window.addEventListener('online',()=>{syncRemoto();subirHoja()});
 if(!window.Android&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
