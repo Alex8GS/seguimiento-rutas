@@ -14,6 +14,13 @@ Descarga directa de la última versión: `https://github.com/Alex8GS/seguimiento
 En el celular: abre ese enlace, descarga el archivo y acepta **Instalar apps de origen desconocido** cuando Android lo pida. Las actualizaciones se instalan encima sin perder los registros.
 En la app Android la copia CSV se guarda en **Descargas/SeguimientoRutas** y el botón Compartir adjunta el archivo a correo o WhatsApp.
 
+## App para iPhone / iPad (iOS)
+Apple no permite instalar apps fuera de la App Store sin una cuenta de desarrollador (99 USD al año) y un Mac, así que en iOS la app se instala desde Safari y funciona como una app normal:
+1. Abra `https://alex8gs.github.io/seguimiento-rutas/` en **Safari**.
+2. Toque **Compartir ⬆︎ › Agregar a inicio › Agregar**.
+3. Abra el ícono **Rutas**: pantalla completa, sin barra del navegador y funciona sin conexión.
+En iPhone, "Descargar copia" abre el menú Compartir para guardar el CSV en **Archivos** o enviarlo por correo o WhatsApp.
+
 ## Portal web de control
 `https://alex8gs.github.io/seguimiento-rutas/portal.html` (entra con la URL del script y la `CLAVE_ADMIN`).
 - **Resumen**: totales, % que usó la ruta, cambios ruta ↔ moto, registros por placa y por día.
